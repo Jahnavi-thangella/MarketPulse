@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Backend/">
+    <Project Path="Backend/MarketPulse.API/MarketPulse.API.csproj" />
+    <Project Path="Backend/MarketPulse.Application/MarketPulse.Application.csproj" />
+    <Project Path="Backend/MarketPulse.Domain/MarketPulse.Domain.csproj" />
+    <Project Path="Backend/MarketPulse.Infrastructure/MarketPulse.Infrastructure.csproj" />
+  </Folder>
+</Solution>
