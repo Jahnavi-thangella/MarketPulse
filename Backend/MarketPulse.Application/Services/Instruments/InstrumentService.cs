@@ -3,16 +3,21 @@ using MarketPulse.Application.DTOs.Instruments;
 using MarketPulse.Application.Interfaces.Instruments;
 using MarketPulse.Domain.Entities;
 using MarketPulse.Application.Exceptions;
-
+using Microsoft.Extensions.Logging;
 namespace MarketPulse.Application.Services.Instruments;
 
 public class InstrumentService : IInstrumentService
 {
    private readonly IInstrumentRepository _repository;
 
-public InstrumentService(IInstrumentRepository repository)
+private readonly ILogger<InstrumentService> _logger;
+
+public InstrumentService(
+    IInstrumentRepository repository,
+    ILogger<InstrumentService> logger)
 {
     _repository = repository;
+    _logger = logger;
 }
 
     public async Task<InstrumentResponse> CreateInstrumentAsync(
@@ -20,14 +25,22 @@ public InstrumentService(IInstrumentRepository repository)
 {
     var symbol = request.Symbol.Trim().ToUpperInvariant();
     var exchange = request.Exchange.Trim().ToUpperInvariant();
-
+_logger.LogInformation(
+    "Creating instrument {Symbol} on {Exchange}",
+    symbol,
+    exchange);
     var exists = await _repository.ExistsAsync(symbol, exchange);
 
-    if (exists)
-    {
-        throw new DuplicateInstrumentException(
-            $"Instrument {symbol} already exists in {exchange}.");
-    }
+   if (exists)
+{
+    _logger.LogWarning(
+        "Duplicate instrument detected. Symbol: {Symbol}, Exchange: {Exchange}",
+        symbol,
+        exchange);
+
+    throw new DuplicateInstrumentException(
+        $"Instrument {symbol} already exists in {exchange}.");
+}
 
     var instrument = new Instrument
     {
@@ -42,7 +55,10 @@ public InstrumentService(IInstrumentRepository repository)
 
     await _repository.AddAsync(instrument);
     await _repository.SaveChangesAsync();
-
+_logger.LogInformation(
+    "Instrument created successfully. InstrumentId: {InstrumentId}, Symbol: {Symbol}",
+    instrument.Id,
+    instrument.Symbol);
     return MapToResponse(instrument);
 }
      public async Task<List<InstrumentResponse>> GetAllInstrumentsAsync()

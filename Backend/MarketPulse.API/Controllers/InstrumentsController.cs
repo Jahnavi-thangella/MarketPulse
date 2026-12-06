@@ -20,22 +20,12 @@ public class InstrumentsController : ControllerBase
 public async Task<IActionResult> CreateInstrument(
     [FromBody] CreateInstrumentRequest request)
 {
-    try
-    {
-        var result = await _service.CreateInstrumentAsync(request);
+    var result = await _service.CreateInstrumentAsync(request);
 
-        return CreatedAtAction(
-            nameof(GetInstrumentById),
-            new { id = result.Id },
-            result);
-    }
-    catch (DuplicateInstrumentException ex)
-    {
-        return Conflict(new
-        {
-            message = ex.Message
-        });
-    }
+    return CreatedAtAction(
+        nameof(GetInstrumentById),
+        new { id = result.Id },
+        result);
 }
     // GET: api/Instruments
     [HttpGet]
